@@ -1,3 +1,7 @@
+## 0.1.25
+
+- Security: axios updated in the app (lockfile only): axios 1.17.0 → 1.22.0, form-data 4.0.5 → 4.0.6, follow-redirects 1.16.0 → 1.16.3, which clears the advisories `npm audit` reported
+
 ## 0.1.24
 
 - Label designer: a text block whose lines run past the bottom of its box prints in full (the preview grows to show it too), instead of being cut off at the box's edge
