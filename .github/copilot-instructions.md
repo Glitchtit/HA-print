@@ -17,7 +17,10 @@ No linter or formatter is configured.
 
 ### HACS integration
 
-No standalone test suite. The integration is exercised live in Home Assistant.
+The integration is covered by `tests/` at the repo root (aisles, once, recipes
+client) — run `python -m pytest tests -q` from the root in a venv with
+`pytest` and `homeassistant`. Without `homeassistant`, `test_recipes_client.py`
+is skipped.
 
 ## Architecture
 
@@ -49,7 +52,7 @@ if the JS list changes; `tests/test_aisles.py` checks the entry count. The add-o
 ## Recipe shape
 
 The recipe POST body matches **HA-recipes**'s `_get_recipe_detail` schema
-(`backend.py:1942-1950`): `name`, `servings`, `source_url`, `picture_filename`,
+(`recipes/backend.py`): `name`, `servings`, `source_url`, `picture_filename`,
 `ingredients[{product_name, amount_needed, unit_abbrev, parent_name, note}]`,
 `instructions[str]`. HA-print's Pydantic model accepts BOTH this shape and a
 generic `{name, amount, unit, note}` shape — easier for HA-stock to send.
