@@ -343,12 +343,11 @@ async def delete_template(template_id: str):
 def main() -> None:
     import uvicorn
 
-    uvicorn.run(
-        "app.main:app",
-        host="0.0.0.0",
-        port=8100,
-        log_level="info",
-    )
+    import socket
+
+    # Dual-stack socket: sibling add-ons resolve our hostname to IPv4 and IPv6; IPv4-only made their nginx log connection-refused
+    sock = socket.create_server(("", 8100), family=socket.AF_INET6, dualstack_ipv6=True)
+    uvicorn.Server(uvicorn.Config("app.main:app", log_level="info")).run(sockets=[sock])
 
 
 if __name__ == "__main__":

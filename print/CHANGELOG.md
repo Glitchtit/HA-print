@@ -1,3 +1,7 @@
+## 0.1.26
+
+- The print API now also answers on its IPv6 address, so Stock and Recipes stop logging "connect() failed (111: Connection refused)" for calls to it (they were already working over IPv4)
+
 ## 0.1.25
 
 - Security: axios updated in the app (lockfile only): axios 1.17.0 → 1.22.0, form-data 4.0.5 → 4.0.6, follow-redirects 1.16.0 → 1.16.3, which clears the advisories `npm audit` reported
