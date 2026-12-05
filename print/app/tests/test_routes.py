@@ -303,3 +303,34 @@ def test_unreachable_printer_returns_503_with_address(monkeypatch, path, body):
     resp = TestClient(main_mod.app).post(path, json=body)
     assert resp.status_code == 503
     assert f"Printer not reachable at 127.0.0.1:{port}" in resp.json()["detail"]
+
+
+@pytest.mark.parametrize("width_px, expected", [(None, 384), (200, 200)])
+def test_print_image_width_defaults_to_full_width_option(
+    configured_options, fake_printer, width_px, expected
+):
+    configured_options.full_width_px = 384  # 58 mm printer
+    body = {"image_b64": _png_b64()}
+    if width_px is not None:
+        body["width_px"] = width_px
+    with TestClient(main_mod.app) as client:
+        r = client.post("/api/print/image", json=body)
+    assert r.status_code == 200, r.text
+    assert r.json()["width_px"] == expected
+
+
+def test_print_svg_width_defaults_to_full_width_option(configured_options, fake_printer, monkeypatch):
+    configured_options.full_width_px = 384
+    seen = {}
+
+    def _render(svg_bytes, width_px):
+        seen["width_px"] = width_px
+        return base64.b64decode(_png_b64(w=width_px, h=20))
+
+    monkeypatch.setattr(main_mod.svg_mod, "render_svg_to_png", _render)
+    body = {"svg_b64": base64.b64encode(b"<svg/>").decode("ascii")}
+    with TestClient(main_mod.app) as client:
+        r = client.post("/api/print/svg", json=body)
+    assert r.status_code == 200, r.text
+    assert seen["width_px"] == 384
+    assert r.json()["width_px"] == 384

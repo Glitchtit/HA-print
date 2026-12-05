@@ -1,3 +1,8 @@
+## 0.1.27
+
+- The lightest print density (`print_density: 0`) is used as set, instead of being printed as 5
+- The `full_width_px` option now sets the width of designer and SVG prints (it was ignored, so they always came out 576 dots wide; set 384 for a 58 mm printer)
+
 ## 0.1.26
 
 - The print API now also answers on its IPv6 address, so Stock and Recipes stop logging "connect() failed (111: Connection refused)" for calls to it (they were already working over IPv4)
