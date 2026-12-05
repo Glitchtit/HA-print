@@ -61,7 +61,7 @@ class Options:
             beep_after_print=bool(data.get("beep_after_print", False)),
             beep_count=_clamp(int(data.get("beep_count", 2) or 2), 1, 9),
             beep_duration_ms=_clamp(int(data.get("beep_duration_ms", 200) or 200), 50, 1000),
-            print_density=_clamp(int(data.get("print_density", 5) or 5), 0, 8),
+            print_density=_clamp(int(5 if data.get("print_density") is None else data["print_density"]), 0, 8),
             header_text=str(data.get("header_text", "") or ""),
             footer_text=str(data.get("footer_text", "") or ""),
             full_width_px=_clamp(int(data.get("full_width_px", 576) or 576), 8, 576),
