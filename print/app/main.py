@@ -118,7 +118,7 @@ class PrintImageRequest(BaseModel):
 
     image_b64: str  # base64 PNG; may carry a `data:image/png;base64,` prefix
     dither: bool = False  # composites are line-art-heavy → threshold by default
-    width_px: int = Field(default=576, ge=8, le=576)
+    width_px: int | None = Field(default=None, ge=8, le=576)  # None → full_width_px option
     threshold: int = Field(default=128, ge=1, le=254)
 
 
@@ -129,7 +129,7 @@ class PrintSvgRequest(BaseModel):
 
     svg_b64: str
     dither: bool | None = None  # None → use the add-on's svg_default_dither
-    width_px: int = Field(default=576, ge=8, le=576)
+    width_px: int | None = Field(default=None, ge=8, le=576)  # None → full_width_px option
 
 
 class SaveTemplateRequest(BaseModel):
@@ -240,10 +240,11 @@ async def print_image(body: PrintImageRequest):
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(400, f"invalid image_b64: {exc}")
 
+    width = body.width_px or OPTIONS.full_width_px
     try:
         img = prepare_image(
             raw,
-            target_width=body.width_px,
+            target_width=width,
             mode="dither" if body.dither else "threshold",
             threshold=body.threshold,
             height_scale=OPTIONS.print_scale_v,
@@ -274,8 +275,9 @@ async def print_svg(body: PrintSvgRequest):
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(400, f"invalid svg_b64: {exc}")
 
+    width = body.width_px or OPTIONS.full_width_px
     try:
-        png = svg_mod.render_svg_to_png(svg_bytes, width_px=body.width_px)
+        png = svg_mod.render_svg_to_png(svg_bytes, width_px=width)
     except svg_mod.SvgError as exc:
         raise HTTPException(400, str(exc))
 
@@ -283,7 +285,7 @@ async def print_svg(body: PrintSvgRequest):
     try:
         img = prepare_image(
             png,
-            target_width=body.width_px,
+            target_width=width,
             mode="dither" if dither else "threshold",
             height_scale=OPTIONS.print_scale_v,
         )
