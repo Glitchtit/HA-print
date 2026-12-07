@@ -118,6 +118,40 @@ def test_skips_note_when_it_duplicates_product_name():
         )
 
 
+def test_keeps_prep_part_of_note_that_names_product():
+    out = _render(
+        recipe={
+            "name": "X",
+            "ingredients": [
+                {"product_name": "Voi", "note": "sulatettu — voi"},
+                {"product_name": "Muna", "note": "keltuainen — vatkattu — muna"},
+            ],
+            "instructions": [],
+        },
+    )
+    text = out.decode("cp858", errors="replace")
+    assert "sulatettu" in text
+    assert "keltuainen - vatkattu" in text
+    assert text.lower().count("voi") == 1, text
+    assert text.lower().count("muna") == 1, text
+
+
+def test_skips_note_whose_parts_all_duplicate_product():
+    out = _render(
+        recipe={
+            "name": "X",
+            "ingredients": [
+                {"product_name": "Kuohukerma", "note": "kerma"},
+                {"product_name": "Voi", "note": "voi — voi"},
+            ],
+            "instructions": [],
+        },
+    )
+    text = out.decode("cp858", errors="replace")
+    assert text.lower().count("kerma") == 1, text
+    assert text.lower().count("voi") == 1, text
+
+
 def test_keeps_note_when_it_adds_information():
     out = _render(
         recipe={
