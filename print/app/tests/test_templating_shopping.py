@@ -171,6 +171,26 @@ def test_storage_quantity_text_is_printed_as_given():
     assert "[ ] 3,5 dl Kerma" in _strip(out)
 
 
+def test_long_title_wraps_at_word_breaks():
+    title = "Slow roasted tomato and garlic soup with basil oil and crunchy sourdough croutons"
+    out = _render(title=title, aisles=[], timestamp="2026-12-07 12:00")
+    text = _strip(out)
+    title_lines = [
+        l for l in text.splitlines()
+        if any(w in l.split() for w in title.split())
+    ]
+    # A ~75-char title does not fit one 48-column line: it must wrap.
+    assert len(title_lines) > 1, f"expected wrapped title, got: {title_lines!r}"
+    # No line overflows the default column width.
+    for line in title_lines:
+        assert len(line) <= 48, f"title line too long ({len(line)}): {line!r}"
+    # Every word of the title appears whole on some line (nothing split mid-word).
+    for word in title.split():
+        assert any(word in line.split() for line in title_lines), (
+            f"word {word!r} not found whole in title lines {title_lines!r}"
+        )
+
+
 def test_typographic_characters_do_not_print_as_question_marks():
     p = Dummy()
     p.charcode("CP858")

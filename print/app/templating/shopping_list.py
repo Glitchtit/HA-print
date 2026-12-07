@@ -49,7 +49,9 @@ def render(
     # ── Title ──────────────────────────────────────────────────────────────
     printer.set(align="center")
     title_style.apply(printer)
-    printer.text(safe_text(title) + "\n")
+    tw = title_style.width_chars(column_width)
+    for line in textwrap.wrap(safe_text(title), width=tw) or [""]:
+        printer.text(line + "\n")
     TextStyle().apply(printer)  # reset
     printer.set(align="center")
     printer.text(ts + "\n")
