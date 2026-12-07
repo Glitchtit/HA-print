@@ -28,6 +28,7 @@ export default function TemplateManager({ elements, onLoad }) {
   }
 
   const load = async (id) => {
+    if (elements.length > 0 && !window.confirm('Replace the current design? Unsaved changes will be lost.')) return
     try {
       const t = await getTemplate(id)
       onLoad(t.elements || [])
@@ -36,7 +37,8 @@ export default function TemplateManager({ elements, onLoad }) {
     }
   }
 
-  const del = async (id) => {
+  const del = async (id, name) => {
+    if (!window.confirm(`Delete "${name}"?`)) return
     try {
       await deleteTemplate(id)
       refresh()
@@ -72,7 +74,7 @@ export default function TemplateManager({ elements, onLoad }) {
             <button onClick={() => load(t.id)} className="flex-1 text-left hover:text-[#FF4F00] truncate">
               {t.name || '(unnamed)'}
             </button>
-            <button onClick={() => del(t.id)} className="text-gray-500 hover:text-red-400" title="Delete">
+            <button onClick={() => del(t.id, t.name || '(unnamed)')} className="text-gray-500 hover:text-red-400" title="Delete">
               ✕
             </button>
           </li>
