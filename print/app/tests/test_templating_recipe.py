@@ -9,6 +9,28 @@ from PIL import Image
 from app.templating import recipe as recipe_tpl
 
 
+def _strip(raw: bytes) -> str:
+    """Byte-accurate scrub of ESC/POS control sequences before decoding."""
+    out = bytearray()
+    i = 0
+    while i < len(raw):
+        b = raw[i]
+        if b == 0x1B:  # ESC + cmd + (optional 1-byte param)
+            cmd = raw[i + 1] if i + 1 < len(raw) else 0
+            i += 2 if cmd == 0x40 else 3  # ESC @ has no param; everything else 1
+        elif b == 0x1D:  # GS + cmd + 1 or 2 param bytes
+            cmd = raw[i + 1] if i + 1 < len(raw) else 0
+            i += 4 if cmd == 0x56 else 3  # GS V (cut) takes 2 params
+        elif b == 0x1C:  # FS + cmd
+            i += 2
+        elif b in (0x00, 0x07):
+            i += 1
+        else:
+            out.append(b)
+            i += 1
+    return bytes(out).decode("cp858", errors="replace")
+
+
 def _render(**kwargs) -> bytes:
     p = Dummy()
     recipe_tpl.render(p, **kwargs)
@@ -118,6 +140,40 @@ def test_skips_note_when_it_duplicates_product_name():
         )
 
 
+def test_keeps_prep_part_of_note_that_names_product():
+    out = _render(
+        recipe={
+            "name": "X",
+            "ingredients": [
+                {"product_name": "Voi", "note": "sulatettu — voi"},
+                {"product_name": "Muna", "note": "keltuainen — vatkattu — muna"},
+            ],
+            "instructions": [],
+        },
+    )
+    text = out.decode("cp858", errors="replace")
+    assert "sulatettu" in text
+    assert "keltuainen - vatkattu" in text
+    assert text.lower().count("voi") == 1, text
+    assert text.lower().count("muna") == 1, text
+
+
+def test_skips_note_whose_parts_all_duplicate_product():
+    out = _render(
+        recipe={
+            "name": "X",
+            "ingredients": [
+                {"product_name": "Kuohukerma", "note": "kerma"},
+                {"product_name": "Voi", "note": "voi — voi"},
+            ],
+            "instructions": [],
+        },
+    )
+    text = out.decode("cp858", errors="replace")
+    assert text.lower().count("kerma") == 1, text
+    assert text.lower().count("voi") == 1, text
+
+
 def test_keeps_note_when_it_adds_information():
     out = _render(
         recipe={
@@ -199,6 +255,26 @@ def test_to_taste_ingredients_print_to_taste_instead_of_zero():
     text = out.decode("cp858", errors="replace")
     assert "- Suola (to taste)" in text
     assert "0 rs" not in text
+
+
+def test_long_title_wraps_at_word_breaks():
+    title = "Slow roasted tomato and garlic soup with basil oil and crunchy sourdough croutons"
+    out = _render(recipe={"name": title, "ingredients": [], "instructions": []})
+    text = _strip(out)
+    title_lines = [
+        l for l in text.splitlines()
+        if any(w in l.split() for w in title.split())
+    ]
+    # A ~75-char title does not fit one 48-column line: it must wrap.
+    assert len(title_lines) > 1, f"expected wrapped title, got: {title_lines!r}"
+    # No line overflows the default column width.
+    for line in title_lines:
+        assert len(line) <= 48, f"title line too long ({len(line)}): {line!r}"
+    # Every word of the title appears whole on some line (nothing split mid-word).
+    for word in title.split():
+        assert any(word in line.split() for line in title_lines), (
+            f"word {word!r} not found whole in title lines {title_lines!r}"
+        )
 
 
 def test_typographic_characters_do_not_print_as_question_marks():

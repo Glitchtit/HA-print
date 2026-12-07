@@ -71,7 +71,9 @@ def render(
     # ── Title block ────────────────────────────────────────────────────────
     printer.set(align="center")
     title_style.apply(printer)
-    printer.text(name + "\n")
+    tw = title_style.width_chars(column_width)
+    for line in textwrap.wrap(name, width=tw) or [""]:
+        printer.text(line + "\n")
     TextStyle().apply(printer)  # reset
     printer.set(align="center")
     if servings is not None:
@@ -213,13 +215,26 @@ def _render_ingredient(
         printer.text(indent + cont + "\n")
 
     # HA-recipes often stores the original ingredient text in `note` and the
-    # matched product in `product_name`; suppress the duplicate.
-    if note and not _note_is_duplicate(note, name, parent):
+    # matched product in `product_name`; drop the parts that only repeat it.
+    if note:
+        note = _note_to_print(note, name, parent)
+    if note:
         note_style.apply(printer)
         note_width = note_style.width_chars(column_width)
         for nl in textwrap.wrap(note, width=note_width - 4) or [""]:
             printer.text("    " + nl + "\n")
         item_style.apply(printer)
+
+
+def _note_to_print(note: str, name: str, parent: str) -> str:
+    """HA-recipes joins a note as "<prep> — <generic name>"; keep only the parts
+    that add something, i.e. those that are not a duplicate of the product.
+    safe_text() has already turned the em dash into " - " (CP858 has no em
+    dash), so that is the separator here, both for splitting and rejoining."""
+    parts = [p.strip() for p in note.split(" - ")]
+    return " - ".join(
+        p for p in parts if p and not _note_is_duplicate(p, name, parent)
+    )
 
 
 def _note_is_duplicate(note: str, name: str, parent: str) -> bool:
