@@ -5,6 +5,7 @@ export default function TemplateManager({ elements, onLoad }) {
   const [items, setItems] = useState([])
   const [name, setName] = useState('')
   const [err, setErr] = useState(null)
+  const [loaded, setLoaded] = useState(null)
 
   const refresh = () =>
     listTemplates()
@@ -15,12 +16,21 @@ export default function TemplateManager({ elements, onLoad }) {
     refresh()
   }, [])
 
+  // Removing every block is the only way the canvas gets cleared.
+  useEffect(() => {
+    if (elements.length === 0) setLoaded(null)
+  }, [elements.length])
+
   const save = async () => {
-    if (!name.trim()) return
+    const trimmed = name.trim()
+    if (!trimmed) return
     setErr(null)
     try {
-      await saveTemplate({ name: name.trim(), elements })
-      setName('')
+      const overwrite = loaded && trimmed === loaded.name
+      const saved = overwrite
+        ? await saveTemplate({ id: loaded.id, name: trimmed, elements })
+        : await saveTemplate({ name: trimmed, elements })
+      setLoaded({ id: saved.id, name: saved.name })
       refresh()
     } catch {
       setErr('Save failed.')
@@ -32,6 +42,8 @@ export default function TemplateManager({ elements, onLoad }) {
     try {
       const t = await getTemplate(id)
       onLoad(t.elements || [])
+      setLoaded({ id: t.id, name: t.name || '' })
+      setName(t.name || '')
     } catch {
       setErr('Load failed.')
     }
@@ -41,6 +53,7 @@ export default function TemplateManager({ elements, onLoad }) {
     if (!window.confirm(`Delete "${name}"?`)) return
     try {
       await deleteTemplate(id)
+      if (loaded?.id === id) setLoaded(null)
       refresh()
     } catch {
       setErr('Delete failed.')
