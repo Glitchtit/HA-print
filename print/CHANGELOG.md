@@ -1,3 +1,10 @@
+## 0.1.28
+
+- Label designer: saving a loaded template under its own name updates it instead of adding a second copy (loading fills in the name; a different name still saves a new template)
+- Label designer: deleting a template and loading one over an unsaved design ask first
+- Recipe prints keep a note's preparation when the note also names the product (short names such as Voi), instead of dropping the whole note
+- Long recipe and shopping-list titles wrap at word breaks
+
 ## 0.1.27
 
 - The lightest print density (`print_density: 0`) is used as set, instead of being printed as 5
