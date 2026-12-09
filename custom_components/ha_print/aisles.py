@@ -57,6 +57,7 @@ FI_AISLE_ORDER: list[tuple[str, int, str]] = [
     # 5 — Eineet (valmiit ateriat / ready meals)
     ("einek", 5, "Eineet"),
     ("eines", 5, "Eineet"),
+    ("eine", 5, "Eineet"),
     ("valmis", 5, "Eineet"),
     ("pizz", 5, "Eineet"),
     ("lasagne", 5, "Eineet"),

@@ -13,7 +13,7 @@ ADDON_SLUG_STORAGE_PATTERN = "ha.storage"
 ADDON_SLUG_RECIPES_PATTERN = "recipes"
 
 # Sensible defaults — Supervisor exposes add-ons by slug-as-hostname
-DEFAULT_ADDON_URL = "http://core-ha-print:8099"
+DEFAULT_ADDON_URL = "http://0a9ed235-ha-print:8099"
 
 SERVICE_SHOPPING_LIST = "shopping_list"
 SERVICE_RECIPE = "recipe"

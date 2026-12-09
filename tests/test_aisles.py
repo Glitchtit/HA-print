@@ -41,7 +41,24 @@ def test_aisle_order_follows_ha_stock():
     assert aisles.aisle_for("Kananmunat") == (3, "Maitotuotteet")
     assert aisles.aisle_for("Lastenpyyhe") == (13, "Vauva & lemmikki")  # baby before hygiene
     assert aisles.aisle_for("Käsipyyhe") == (12, "Hygienia & kosmetiikka")
-    assert len(aisles.FI_AISLE_ORDER) == 116
+    assert len(aisles.FI_AISLE_ORDER) == 117
+
+
+def test_ready_meals_group_sorts_into_its_aisle():
+    assert aisles.aisle_for("Eineet") == (5, "Eineet")
+
+
+# Storage's seed groups (HA-storage storage/app/enrich.py _SEED_GROUPS).
+STORAGE_SEED_GROUPS = (
+    "Hedelmät & vihannekset", "Leipä & leivonnaiset", "Maitotuotteet", "Liha & kala",
+    "Eineet", "Pakaste", "Kuivamuonat", "Makeiset & naposteltavat", "Juomat",
+    "Alkoholi", "Pesuaineet & kodinhoito", "Hygienia & kosmetiikka", "Vauva & lemmikki",
+)
+
+
+def test_every_storage_seed_group_gets_its_own_aisle():
+    for name in STORAGE_SEED_GROUPS:
+        assert aisles.aisle_for(name)[1] == name
 
 
 def test_a_generic_row_prints_the_product_to_buy_in_its_aisle():
