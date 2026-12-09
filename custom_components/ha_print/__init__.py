@@ -53,9 +53,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     addon_url = entry.data[CONF_ADDON_URL]
 
     storage_url = await discover_addon_url(
+        hass,
         slug_patterns=[ADDON_SLUG_STORAGE_PATTERN], port=8099
     )
     recipes_url = await discover_addon_url(
+        hass,
         slug_patterns=[ADDON_SLUG_RECIPES_PATTERN], port=8100
     )
 
@@ -71,10 +73,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         """The add-on's client, looking again for an add-on that was not up at boot."""
         if clients[kind] is None:
             if kind == "storage":
-                url = await discover_addon_url(slug_patterns=[ADDON_SLUG_STORAGE_PATTERN], port=8099)
+                url = await discover_addon_url(hass, slug_patterns=[ADDON_SLUG_STORAGE_PATTERN], port=8099)
                 clients[kind] = StorageClient(url) if url else None
             else:
-                url = await discover_addon_url(slug_patterns=[ADDON_SLUG_RECIPES_PATTERN], port=8100)
+                url = await discover_addon_url(hass, slug_patterns=[ADDON_SLUG_RECIPES_PATTERN], port=8100)
                 clients[kind] = RecipesClient(url) if url else None
         return clients[kind]
 
