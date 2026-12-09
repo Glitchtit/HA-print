@@ -26,10 +26,23 @@ async def _discover_addon_url() -> str | None:
         return None
     try:
         async with httpx.AsyncClient(verify=get_default_context(), timeout=5) as client:
-            r = await client.get(
-                f"http://supervisor/addons/{ADDON_SLUG_PRINT}/info",
-                headers={"Authorization": f"Bearer {token}"},
+            headers = {"Authorization": f"Bearer {token}"}
+            # Store add-ons carry a repository prefix (e.g. "0a9ed235_ha_print"),
+            # so find the full slug before asking for its hostname.
+            r = await client.get("http://supervisor/addons", headers=headers)
+            r.raise_for_status()
+            slug = next(
+                (
+                    a["slug"]
+                    for a in (r.json().get("data") or {}).get("addons", [])
+                    if a.get("slug") == ADDON_SLUG_PRINT
+                    or a.get("slug", "").endswith(f"_{ADDON_SLUG_PRINT}")
+                ),
+                None,
             )
+            if slug is None:
+                return None
+            r = await client.get(f"http://supervisor/addons/{slug}/info", headers=headers)
             if r.status_code == 200:
                 data = r.json().get("data") or {}
                 host = data.get("hostname") or data.get("ip_address")
