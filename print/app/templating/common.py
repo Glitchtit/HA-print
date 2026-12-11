@@ -1,6 +1,7 @@
 """Shared helpers for receipt rendering."""
 from __future__ import annotations
 
+import re
 import textwrap
 from datetime import datetime
 
@@ -67,13 +68,5 @@ def safe_text(s: object) -> str:
     swap dashes, curly quotes and the like for characters CP858 has."""
     if s is None:
         return ""
-    out = str(s)
-    while True:
-        i = out.find("<")
-        if i == -1:
-            break
-        j = out.find(">", i + 1)
-        if j == -1:
-            break
-        out = out[:i] + out[j + 1 :]
+    out = re.sub(r"</?[A-Za-z][^<>]*>", "", str(s))
     return out.replace("\xa0", " ").translate(_ASCII_TYPOGRAPHY).strip()
