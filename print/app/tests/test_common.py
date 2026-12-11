@@ -17,3 +17,8 @@ def test_safe_text_keeps_characters_cp858_has():
 
 def test_safe_text_still_strips_tags_and_nbsp():
     assert safe_text(" <b>Maito</b>\xa0 ") == "Maito"
+
+
+def test_safe_text_keeps_lone_angle_brackets():
+    assert safe_text("cook <10 min, drain -> serve") == "cook <10 min, drain -> serve"
+    assert safe_text("<b>x</b>") == "x"
