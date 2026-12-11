@@ -1,3 +1,8 @@
+## 0.1.29
+
+- A print or status check aimed at a switched-off printer no longer freezes the add-on's other requests while it waits; prints now go to the printer one at a time
+- Recipe text with a lone `<` or `>` (such as "cook <10 min, drain -> serve") prints in full instead of losing everything between the two
+
 ## 0.1.28
 
 - Label designer: saving a loaded template under its own name updates it instead of adding a second copy (loading fills in the name; a different name still saves a new template)
