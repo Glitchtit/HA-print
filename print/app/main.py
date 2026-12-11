@@ -8,10 +8,12 @@ from __future__ import annotations
 import base64
 import logging
 import os
+import threading
 from contextlib import asynccontextmanager
 from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -31,6 +33,9 @@ logging.basicConfig(
 logger = logging.getLogger("ha_print")
 
 OPTIONS = Options.load()
+
+# Keeps print jobs one at a time so their bytes don't interleave on the printer.
+_printer_lock = threading.Lock()
 
 
 @asynccontextmanager
@@ -152,7 +157,9 @@ def _decode_b64(s: str) -> bytes:
 
 @app.get("/api/health")
 async def health():
-    reachable = probe_printer(OPTIONS.printer_host, OPTIONS.printer_port, timeout=2.0)
+    reachable = await run_in_threadpool(
+        probe_printer, OPTIONS.printer_host, OPTIONS.printer_port, 2.0
+    )
     return JSONResponse(
         {
             "status": "ok",
@@ -170,9 +177,10 @@ async def print_shopping_list(body: PrintShoppingListRequest):
         raise HTTPException(503, "printer_host is not configured in add-on options")
 
     aisles = [a.model_dump() for a in body.aisles]
-    try:
-        with thermal_printer(OPTIONS) as p:
-            summary = list_tpl.render(
+
+    def _print():
+        with _printer_lock, thermal_printer(OPTIONS) as p:
+            return list_tpl.render(
                 p,
                 title=body.title or "Shopping list",
                 timestamp=body.timestamp,
@@ -186,6 +194,9 @@ async def print_shopping_list(body: PrintShoppingListRequest):
                 header_text=OPTIONS.header_text or None,
                 footer_text=OPTIONS.footer_text or None,
             )
+
+    try:
+        summary = await run_in_threadpool(_print)
     except PrinterError as exc:
         logger.warning("Printer error on shopping-list: %s", exc)
         raise HTTPException(503, str(exc))
@@ -207,9 +218,10 @@ async def print_recipe(body: PrintRecipeRequest):
             image_bytes = None
 
     recipe_dict = body.recipe.model_dump()
-    try:
-        with thermal_printer(OPTIONS) as p:
-            summary = recipe_tpl.render(
+
+    def _print():
+        with _printer_lock, thermal_printer(OPTIONS) as p:
+            return recipe_tpl.render(
                 p,
                 recipe=recipe_dict,
                 image_bytes=image_bytes,
@@ -222,6 +234,9 @@ async def print_recipe(body: PrintRecipeRequest):
                 header_text=OPTIONS.header_text or None,
                 footer_text=OPTIONS.footer_text or None,
             )
+
+    try:
+        summary = await run_in_threadpool(_print)
     except PrinterError as exc:
         logger.warning("Printer error on recipe: %s", exc)
         raise HTTPException(503, str(exc))
@@ -252,11 +267,14 @@ async def print_image(body: PrintImageRequest):
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(400, f"could not decode image: {exc}")
 
-    try:
-        with thermal_printer(OPTIONS) as p:
+    def _print():
+        with _printer_lock, thermal_printer(OPTIONS) as p:
             p.set(align="center")
             p.image(img, impl=OPTIONS.image_impl, center=False)
             p.set(align="left")
+
+    try:
+        await run_in_threadpool(_print)
     except PrinterError as exc:
         logger.warning("Printer error on image: %s", exc)
         raise HTTPException(503, str(exc))
@@ -292,12 +310,15 @@ async def print_svg(body: PrintSvgRequest):
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(400, f"could not rasterize SVG: {exc}")
 
-    try:
-        with thermal_printer(OPTIONS) as p:
+    def _print():
+        with _printer_lock, thermal_printer(OPTIONS) as p:
             p.set(align="center")
             p.image(img, impl=OPTIONS.image_impl, center=False)
             p.set(align="left")
             p.text("\n")
+
+    try:
+        await run_in_threadpool(_print)
     except PrinterError as exc:
         logger.warning("Printer error on svg: %s", exc)
         raise HTTPException(503, str(exc))
