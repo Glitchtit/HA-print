@@ -1,7 +1,7 @@
 """Finnish grocery-store aisle ordering.
 
 Mirrors `FI_AISLE_ORDER` / `aisleFor()` in HA-stock's
-`stock/frontend/src/App.jsx`, entry for entry and in the same order (first
+`stock/frontend/src/aisles.js`, entry for entry and in the same order (first
 substring hit wins). KEEP IN SYNC if the JS list changes.
 """
 from __future__ import annotations
