@@ -44,6 +44,11 @@ RECIPE_SCHEMA = vol.Schema(
 )
 
 
+def _reason(exc: Exception) -> str:
+    """The exception's message, or its type when it has none (httpx timeouts)."""
+    return str(exc) or type(exc).__name__
+
+
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     hass.data.setdefault(DOMAIN, {})
     return True
@@ -92,7 +97,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             products = await storage.fetch_products()
             groups = await storage.fetch_product_groups()
         except Exception as exc:  # noqa: BLE001
-            raise HomeAssistantError(f"Failed to fetch list: {exc}") from exc
+            raise HomeAssistantError(f"Failed to fetch list: {_reason(exc)}") from exc
 
         products_by_id = {int(p["id"]): p for p in products if "id" in p}
         groups_by_id = {int(g["id"]): g for g in groups if "id" in g}
@@ -103,7 +108,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 {"aisles": aisles, "done_filter": done_filter}
             )
         except Exception as exc:  # noqa: BLE001
-            raise HomeAssistantError(f"Print failed: {exc}") from exc
+            raise HomeAssistantError(f"Print failed: {_reason(exc)}") from exc
 
     async def _recipe_service(call: ServiceCall) -> dict:
         recipes = await _client("recipes")
@@ -118,7 +123,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         except FileNotFoundError as exc:
             raise HomeAssistantError(str(exc)) from exc
         except Exception as exc:  # noqa: BLE001
-            raise HomeAssistantError(f"Failed to fetch recipe: {exc}") from exc
+            raise HomeAssistantError(f"Failed to fetch recipe: {_reason(exc)}") from exc
 
         image_b64: str | None = None
         picture = recipe.get("picture_filename")
@@ -155,7 +160,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         try:
             await printer.print_recipe(payload)
         except Exception as exc:  # noqa: BLE001
-            raise HomeAssistantError(f"Print failed: {exc}") from exc
+            raise HomeAssistantError(f"Print failed: {_reason(exc)}") from exc
         return {"printed": payload["recipe"]["name"]}
 
     if not hass.services.has_service(DOMAIN, SERVICE_SHOPPING_LIST):
