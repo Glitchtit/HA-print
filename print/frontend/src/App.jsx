@@ -89,90 +89,88 @@ export default function App() {
         </div>
       </header>
 
-      {tab === 'designer' ? (
-        <div className="flex flex-col lg:flex-row gap-4 p-4">
-          {/* Left: palette + properties + templates */}
-          <aside className="w-full lg:w-72 shrink-0 space-y-4">
-            <section className="rounded-xl bg-gray-900 border border-gray-800 p-3">
-              <h2 className="text-sm font-medium text-gray-300 mb-2">Add block</h2>
-              <BlockPalette onAdd={addElement} />
-            </section>
+      <div className={`flex flex-col lg:flex-row gap-4 p-4${tab === 'designer' ? '' : ' hidden'}`}>
+        {/* Left: palette + properties + templates */}
+        <aside className="w-full lg:w-72 shrink-0 space-y-4">
+          <section className="rounded-xl bg-gray-900 border border-gray-800 p-3">
+            <h2 className="text-sm font-medium text-gray-300 mb-2">Add block</h2>
+            <BlockPalette onAdd={addElement} />
+          </section>
 
-            <section className="rounded-xl bg-gray-900 border border-gray-800 p-3">
-              <h2 className="text-sm font-medium text-gray-300 mb-2">Properties</h2>
-              <PropertiesPanel element={selected} onChange={updateElement} onRemove={removeElement} />
-            </section>
+          <section className="rounded-xl bg-gray-900 border border-gray-800 p-3">
+            <h2 className="text-sm font-medium text-gray-300 mb-2">Properties</h2>
+            <PropertiesPanel element={selected} onChange={updateElement} onRemove={removeElement} />
+          </section>
 
-            <section className="rounded-xl bg-gray-900 border border-gray-800 p-3">
-              <h2 className="text-sm font-medium text-gray-300 mb-2">Templates</h2>
-              <TemplateManager elements={elements} onLoad={loadTemplate} />
-            </section>
-          </aside>
+          <section className="rounded-xl bg-gray-900 border border-gray-800 p-3">
+            <h2 className="text-sm font-medium text-gray-300 mb-2">Templates</h2>
+            <TemplateManager elements={elements} onLoad={loadTemplate} />
+          </section>
+        </aside>
 
-          {/* Center: canvas */}
-          <main className="flex-1 min-w-0">
-            <div className="flex items-center gap-3 mb-3 flex-wrap">
+        {/* Center: canvas */}
+        <main className="flex-1 min-w-0">
+          <div className="flex items-center gap-3 mb-3 flex-wrap">
+            <button
+              onClick={handlePrint}
+              disabled={busy || elements.length === 0}
+              className="rounded-xl bg-[#FF4F00] hover:bg-[#ff6a2b] disabled:opacity-40 px-4 py-2 text-white font-medium"
+            >
+              🖨 {busy ? 'Printing…' : 'Print'}
+            </button>
+            <label className="flex items-center gap-2 text-sm text-gray-300">
+              <input type="checkbox" checked={photoMode} onChange={(e) => setPhotoMode(e.target.checked)} />
+              Photo mode (dither)
+            </label>
+            <div className="flex items-center gap-1 text-sm text-gray-400">
+              <span title="Canvas auto-fits the content; use ± for extra trailing space">Length</span>
               <button
-                onClick={handlePrint}
-                disabled={busy || elements.length === 0}
-                className="rounded-xl bg-[#FF4F00] hover:bg-[#ff6a2b] disabled:opacity-40 px-4 py-2 text-white font-medium"
+                onClick={() => setOffset((o) => o - 40)}
+                className="rounded-lg bg-gray-800 hover:bg-gray-700 w-7 h-7"
+                title="Less trailing space"
               >
-                🖨 {busy ? 'Printing…' : 'Print'}
+                −
               </button>
-              <label className="flex items-center gap-2 text-sm text-gray-300">
-                <input type="checkbox" checked={photoMode} onChange={(e) => setPhotoMode(e.target.checked)} />
-                Photo mode (dither)
-              </label>
-              <div className="flex items-center gap-1 text-sm text-gray-400">
-                <span title="Canvas auto-fits the content; use ± for extra trailing space">Length</span>
-                <button
-                  onClick={() => setOffset((o) => o - 40)}
-                  className="rounded-lg bg-gray-800 hover:bg-gray-700 w-7 h-7"
-                  title="Less trailing space"
-                >
-                  −
-                </button>
-                <button
-                  onClick={() => setOffset((o) => o + 40)}
-                  className="rounded-lg bg-gray-800 hover:bg-gray-700 w-7 h-7"
-                  title="More trailing space"
-                >
-                  +
-                </button>
-                <span className="text-red-400 text-xs tabular-nums">{offset > 0 ? `+${offset}` : offset}px</span>
-              </div>
-              {msg && (
-                <span className={`text-sm ${msg.ok ? 'text-emerald-400' : 'text-red-400'}`}>{msg.text}</span>
-              )}
+              <button
+                onClick={() => setOffset((o) => o + 40)}
+                className="rounded-lg bg-gray-800 hover:bg-gray-700 w-7 h-7"
+                title="More trailing space"
+              >
+                +
+              </button>
+              <span className="text-red-400 text-xs tabular-nums">{offset > 0 ? `+${offset}` : offset}px</span>
             </div>
+            {msg && (
+              <span className={`text-sm ${msg.ok ? 'text-emerald-400' : 'text-red-400'}`}>{msg.text}</span>
+            )}
+          </div>
 
-            <div className="overflow-auto">
-              <Canvas
-                elements={elements}
-                selectedId={selectedId}
-                onSelect={setSelectedId}
-                onChange={updateElement}
-                offset={offset}
-              />
-            </div>
-            <p className="mt-2 text-xs text-gray-500">
-              80mm receipt · 576px wide.
-              <br />
-              Drag blocks to position, drag corners to resize.
-              <br />
-              Blocks snap to the center and to each other — hold Ctrl to place freely.
-              <br />
-              Select a block and press Delete to remove it.
-              <br />
-              The red dashed line marks the end of the print.
-            </p>
-          </main>
-        </div>
-      ) : (
-        <div className="p-4">
-          <SvgUpload />
-        </div>
-      )}
+          <div className="overflow-auto">
+            <Canvas
+              elements={elements}
+              selectedId={selectedId}
+              onSelect={setSelectedId}
+              onChange={updateElement}
+              offset={offset}
+            />
+          </div>
+          <p className="mt-2 text-xs text-gray-500">
+            80mm receipt · 576px wide.
+            <br />
+            Drag blocks to position, drag corners to resize.
+            <br />
+            Blocks snap to the center and to each other — hold Ctrl to place freely.
+            <br />
+            Select a block and press Delete to remove it.
+            <br />
+            The red dashed line marks the end of the print.
+          </p>
+        </main>
+      </div>
+
+      <div className={`p-4${tab === 'svg' ? '' : ' hidden'}`}>
+        <SvgUpload />
+      </div>
     </div>
   )
 }
