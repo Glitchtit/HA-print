@@ -1,8 +1,11 @@
 """Tests for server-side SVG rasterization and its security blocklist."""
 from __future__ import annotations
 
+import subprocess
+
 import pytest
 
+from app import svg as svg_mod
 from app.svg import SvgError, render_svg_to_png, rsvg_available
 
 VALID = (
@@ -24,6 +27,56 @@ def test_rejects_script():
 def test_rejects_doctype_entity():
     with pytest.raises(SvgError):
         render_svg_to_png(b'<!DOCTYPE svg [<!ENTITY x "y">]><svg/>')
+
+
+def test_rejects_entity_without_doctype():
+    with pytest.raises(SvgError):
+        render_svg_to_png(b'<!ENTITY x "y"><svg/>')
+
+
+def test_rejects_doctype_with_internal_subset():
+    with pytest.raises(SvgError):
+        render_svg_to_png(
+            b'<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "svg11.dtd" '
+            b'[<!ATTLIST svg x CDATA "1">]><svg/>'
+        )
+
+
+def test_rejects_doctype_with_internal_subset_after_gt_in_literal():
+    # A '>' inside the quoted literal must not end the DOCTYPE early.
+    with pytest.raises(SvgError):
+        render_svg_to_png(b'<!DOCTYPE svg SYSTEM "a>b" [<!ATTLIST svg x CDATA "1">]><svg/>')
+
+
+PLAIN_DOCTYPE_SVG = (
+    b'<?xml version="1.0" encoding="UTF-8"?>\n'
+    b'<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" '
+    b'"http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">\n' + VALID
+)
+
+
+@pytest.mark.parametrize("svg", [
+    PLAIN_DOCTYPE_SVG,
+    b"<!DOCTYPE svg>" + VALID,
+    b"<!doctype svg SYSTEM 'file:///etc/passwd'>" + VALID,
+])
+def test_plain_doctype_is_accepted_and_not_passed_to_renderer(svg, monkeypatch):
+    seen = {}
+
+    def fake_run(cmd, *, input, **kwargs):
+        seen["input"] = input
+        return subprocess.CompletedProcess(cmd, 0, stdout=b"png", stderr=b"")
+
+    monkeypatch.setattr(svg_mod.subprocess, "run", fake_run)
+    assert render_svg_to_png(svg) == b"png"
+    assert b"DOCTYPE" not in seen["input"].upper()
+    assert VALID in seen["input"]
+
+
+@pytest.mark.skipif(not rsvg_available(), reason="rsvg-convert not installed")
+def test_plain_doctype_svg_renders_png():
+    png = render_svg_to_png(PLAIN_DOCTYPE_SVG, width_px=64)
+    assert png[:8] == b"\x89PNG\r\n\x1a\n"
 
 
 def test_rejects_remote_reference():

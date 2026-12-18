@@ -33,6 +33,19 @@ _BLOCK = re.compile(
     re.IGNORECASE,
 )
 
+# A DOCTYPE that only names the SVG DTD (as files from Wikimedia or older
+# Illustrator have) is harmless: librsvg never loads an external DTD, and
+# without an internal subset ``[...]`` nothing can be declared. Such a line is
+# removed before the check and before rendering. One with an internal subset
+# does not match this pattern and is still rejected by ``_BLOCK``.
+_LITERAL = rb"""(?:"[^"]*"|'[^']*')"""
+_PLAIN_DOCTYPE = re.compile(
+    rb"<!DOCTYPE\s+[^\s\[>'\"]+"
+    rb"(?:\s+(?:PUBLIC\s+" + _LITERAL + rb"\s+" + _LITERAL + rb"|SYSTEM\s+" + _LITERAL + rb"))?"
+    rb"\s*>",
+    re.IGNORECASE,
+)
+
 
 def rsvg_available() -> bool:
     """True if the ``rsvg-convert`` binary is on PATH."""
@@ -45,6 +58,7 @@ def render_svg_to_png(svg_bytes: bytes, *, width_px: int = 576, timeout: float =
         raise SvgError("empty SVG")
     if len(svg_bytes) > MAX_SVG_BYTES:
         raise SvgError("SVG too large")
+    svg_bytes = _PLAIN_DOCTYPE.sub(b"", svg_bytes)
     if _BLOCK.search(svg_bytes):
         raise SvgError("SVG contains scripts, external references, or DTD entities (not allowed)")
 
