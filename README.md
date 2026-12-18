@@ -61,7 +61,7 @@
 | `header_text` / `footer_text` | _(empty)_ | Optional text printed above the title / below the body. |
 | `print_density` | `5` | Darkness from 0 (lightest) to 8 (darkest). |
 | `beep_after_print` | `false` | Beep when a receipt finishes. |
-| `beep_count` / `beep_duration_ms` | `2` / `200` | Number of beeps (1–9) and length of each (50–1000 ms). |
+| `beep_count` / `beep_duration_ms` | `2` / `200` | Number of beeps (1–9) and length of each (50–450 ms; longer values beep 450 ms). |
 | `full_width_px` | `576` | Printable width in dots for designer and SVG prints. |
 | `svg_default_dither` | `false` | Dither SVG prints instead of a hard threshold (keeps QR codes and barcodes sharp when off). |
 | `print_scale_v` | `1.0` | Vertical scale for designer and SVG prints (0.5–1.5). Set to intended ÷ measured length to calibrate. |
