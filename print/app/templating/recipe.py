@@ -89,39 +89,43 @@ def render(
     TextStyle().apply(printer)
 
     # ── Ingredients ────────────────────────────────────────────────────────
-    header_style.apply(printer)
-    printer.text("Ingredients\n")
-    TextStyle().apply(printer)
+    # An empty list prints no heading at all — only the divider above it.
+    if ingredients:
+        header_style.apply(printer)
+        printer.text("Ingredients\n")
+        TextStyle().apply(printer)
 
-    for ing in ingredients:
-        _render_ingredient(
-            printer, ing,
-            column_width=column_width,
-            item_style=item_style, note_style=note_style,
-        )
+        for ing in ingredients:
+            _render_ingredient(
+                printer, ing,
+                column_width=column_width,
+                item_style=item_style, note_style=note_style,
+            )
 
-    item_style.apply(printer)
-    printer.text(divider(body_width) + "\n")
-    TextStyle().apply(printer)
+        item_style.apply(printer)
+        printer.text(divider(body_width) + "\n")
+        TextStyle().apply(printer)
 
     # ── Instructions ───────────────────────────────────────────────────────
-    header_style.apply(printer)
-    printer.text("Steps\n")
-    TextStyle().apply(printer)
+    # Blank steps are skipped below, so only count steps that have text.
+    if any(safe_text(step) for step in instructions):
+        header_style.apply(printer)
+        printer.text("Steps\n")
+        TextStyle().apply(printer)
 
-    item_style.apply(printer)
-    for i, step in enumerate(instructions, start=1):
-        body = safe_text(step)
-        if not body:
-            continue
-        prefix = f"{i}. "
-        wrapped = textwrap.wrap(body, width=body_width - len(prefix)) or [""]
-        first, *rest = wrapped
-        printer.text(prefix + first + "\n")
-        indent = " " * len(prefix)
-        for cont in rest:
-            printer.text(indent + cont + "\n")
-        printer.text("\n")
+        item_style.apply(printer)
+        for i, step in enumerate(instructions, start=1):
+            body = safe_text(step)
+            if not body:
+                continue
+            prefix = f"{i}. "
+            wrapped = textwrap.wrap(body, width=body_width - len(prefix)) or [""]
+            first, *rest = wrapped
+            printer.text(prefix + first + "\n")
+            indent = " " * len(prefix)
+            for cont in rest:
+                printer.text(indent + cont + "\n")
+            printer.text("\n")
 
     # ── Source: QR code (scannable) + URL text (fallback) ──────────────────
     src = safe_text(recipe.get("source_url") or "")

@@ -294,3 +294,44 @@ def test_typographic_characters_do_not_print_as_question_marks():
     assert '"Hyvää" pullaa' in text
     assert "'jauhettu'" in text
     assert '1-2 tl "x"...' in text
+
+
+def test_no_ingredients_heading_when_there_are_no_ingredients():
+    out = _render(
+        recipe={
+            "name": "X",
+            "ingredients": [],
+            "instructions": ["Lämmitä uuni 200 asteeseen."],
+        },
+    )
+    text = _strip(out)
+    assert "Ingredients" not in text
+    assert "Steps" in text
+    assert "Lämmitä uuni" in text
+
+
+def test_no_steps_heading_when_there_are_no_instructions():
+    out = _render(
+        recipe={
+            "name": "X",
+            "ingredients": [{"amount_needed": 1, "unit_abbrev": "dl", "product_name": "maito"}],
+            "instructions": [],
+        },
+    )
+    text = _strip(out)
+    assert "Steps" not in text
+    assert "Ingredients" in text
+    assert "maito" in text
+
+
+def test_no_steps_heading_when_instructions_are_all_blank():
+    out = _render(
+        recipe={
+            "name": "X",
+            "ingredients": [{"product_name": "maito"}],
+            "instructions": ["", "   ", "  "],
+        },
+    )
+    text = _strip(out)
+    assert "Steps" not in text
+    assert "Ingredients" in text
