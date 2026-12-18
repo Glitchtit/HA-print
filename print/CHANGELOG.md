@@ -1,3 +1,11 @@
+## 0.1.30
+
+- Label designer: Save after a visit to the SVG tab updates the loaded label instead of adding a second one with the same name
+- Label designer: "Load failed." no longer stays on screen after a later load works; load and delete errors show the server's reason
+- SVG prints: a file with an ordinary `<!DOCTYPE svg PUBLIC ...>` line (Wikimedia, older Illustrator) is accepted; a DOCTYPE with an internal subset or any `<!ENTITY` is still refused
+- Recipe prints leave out the Ingredients or Steps heading when the recipe has none
+- README: `beep_duration_ms` is 50–450 ms (longer values beep 450 ms)
+
 ## 0.1.29
 
 - A print or status check aimed at a switched-off printer no longer freezes the add-on's other requests while it waits; prints now go to the printer one at a time
