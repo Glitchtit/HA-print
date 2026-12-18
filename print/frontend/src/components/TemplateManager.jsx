@@ -39,24 +39,26 @@ export default function TemplateManager({ elements, onLoad }) {
 
   const load = async (id) => {
     if (elements.length > 0 && !window.confirm('Replace the current design? Unsaved changes will be lost.')) return
+    setErr(null)
     try {
       const t = await getTemplate(id)
       onLoad(t.elements || [])
       setLoaded({ id: t.id, name: t.name || '' })
       setName(t.name || '')
-    } catch {
-      setErr('Load failed.')
+    } catch (e) {
+      setErr(e?.response?.data?.detail || 'Load failed.')
     }
   }
 
   const del = async (id, name) => {
     if (!window.confirm(`Delete "${name}"?`)) return
+    setErr(null)
     try {
       await deleteTemplate(id)
       if (loaded?.id === id) setLoaded(null)
       refresh()
-    } catch {
-      setErr('Delete failed.')
+    } catch (e) {
+      setErr(e?.response?.data?.detail || 'Delete failed.')
     }
   }
 
