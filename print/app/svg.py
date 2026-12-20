@@ -46,6 +46,23 @@ _PLAIN_DOCTYPE = re.compile(
     re.IGNORECASE,
 )
 
+# The blocklist matches ASCII bytes, but libxml2 decodes UTF-16, UTF-32,
+# EBCDIC and whatever an XML declaration names, so ``<!ENTITY`` re-encoded
+# would slip past it. Only UTF-8 (ASCII included) is accepted.
+_XML_ENCODING = re.compile(rb"""<\?xml[^>]*\bencoding\s*=\s*["']([^"']*)["']""", re.IGNORECASE)
+
+
+def _check_utf8(svg_bytes: bytes) -> None:
+    try:
+        svg_bytes.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise SvgError("SVG must be saved as UTF-8") from exc
+    if b"\x00" in svg_bytes:
+        raise SvgError("SVG must be saved as UTF-8")
+    match = _XML_ENCODING.search(svg_bytes)
+    if match and match.group(1).lower() not in (b"utf-8", b"utf8"):
+        raise SvgError("SVG must be saved as UTF-8")
+
 
 def rsvg_available() -> bool:
     """True if the ``rsvg-convert`` binary is on PATH."""
@@ -58,6 +75,7 @@ def render_svg_to_png(svg_bytes: bytes, *, width_px: int = 576, timeout: float =
         raise SvgError("empty SVG")
     if len(svg_bytes) > MAX_SVG_BYTES:
         raise SvgError("SVG too large")
+    _check_utf8(svg_bytes)
     svg_bytes = _PLAIN_DOCTYPE.sub(b"", svg_bytes)
     if _BLOCK.search(svg_bytes):
         raise SvgError("SVG contains scripts, external references, or DTD entities (not allowed)")
