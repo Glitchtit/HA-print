@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { deleteTemplate, getTemplate, listTemplates, saveTemplate } from '../api'
 
 export default function TemplateManager({ elements, onLoad }) {
@@ -6,6 +6,8 @@ export default function TemplateManager({ elements, onLoad }) {
   const [name, setName] = useState('')
   const [err, setErr] = useState(null)
   const [loaded, setLoaded] = useState(null)
+  const [saving, setSaving] = useState(false)
+  const savingRef = useRef(false)
 
   const refresh = () =>
     listTemplates()
@@ -24,6 +26,9 @@ export default function TemplateManager({ elements, onLoad }) {
   const save = async () => {
     const trimmed = name.trim()
     if (!trimmed) return
+    if (savingRef.current) return
+    savingRef.current = true
+    setSaving(true)
     setErr(null)
     try {
       const overwrite = loaded && trimmed === loaded.name
@@ -34,6 +39,9 @@ export default function TemplateManager({ elements, onLoad }) {
       refresh()
     } catch {
       setErr('Save failed.')
+    } finally {
+      savingRef.current = false
+      setSaving(false)
     }
   }
 
@@ -74,7 +82,8 @@ export default function TemplateManager({ elements, onLoad }) {
         />
         <button
           onClick={save}
-          className="w-full rounded-xl bg-[#0047AB] hover:bg-[#0a57c4] px-3 py-1.5 text-sm text-white"
+          disabled={saving}
+          className="w-full rounded-xl bg-[#0047AB] hover:bg-[#0a57c4] px-3 py-1.5 text-sm text-white disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Save
         </button>
