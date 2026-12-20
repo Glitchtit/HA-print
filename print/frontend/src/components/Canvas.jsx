@@ -16,6 +16,7 @@ const BASE_PAD = 48 // working room kept below the lowest block at offset 0
 export default function Canvas({ elements, selectedId, onSelect, onChange, offset = 0 }) {
   const canvasRef = useRef(null)
   const wrapRef = useRef(null)
+  const outerRef = useRef(null)
   const [scale, setScale] = useState(1)
   const [drag, setDrag] = useState(null) // { id, x, y } while dragging
   const [guides, setGuides] = useState([])
@@ -62,7 +63,8 @@ export default function Canvas({ elements, selectedId, onSelect, onChange, offse
 
   useLayoutEffect(() => {
     const measure = () => {
-      const avail = wrapRef.current?.parentElement?.clientWidth || CANVAS_WIDTH
+      const avail = outerRef.current?.parentElement?.clientWidth
+      if (!avail) return // hidden tab / no layout yet — keep the current scale
       setScale(Math.min(1, avail / CANVAS_WIDTH))
     }
     measure()
@@ -84,7 +86,7 @@ export default function Canvas({ elements, selectedId, onSelect, onChange, offse
   })
 
   return (
-    <div style={{ width: CANVAS_WIDTH * scale, height: height * scale }}>
+    <div ref={outerRef} style={{ width: CANVAS_WIDTH * scale, height: height * scale }}>
       <div
         ref={wrapRef}
         className="relative bg-white shadow-xl"

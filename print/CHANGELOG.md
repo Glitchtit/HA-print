@@ -1,3 +1,10 @@
+## 0.1.31
+
+- Label designer fits a phone screen instead of scrolling sideways
+- Label designer: a quick double tap on Save no longer saves the design twice
+- Printing an SVG no longer makes other prints and the status page wait
+- SVG prints: a file not saved as UTF-8 (such as UTF-16) is refused, so the entity check cannot be bypassed by re-encoding
+
 ## 0.1.30
 
 - Label designer: Save after a visit to the SVG tab updates the loaded label instead of adding a second one with the same name

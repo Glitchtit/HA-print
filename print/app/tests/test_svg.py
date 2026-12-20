@@ -79,6 +79,43 @@ def test_plain_doctype_svg_renders_png():
     assert png[:8] == b"\x89PNG\r\n\x1a\n"
 
 
+ENTITY_SVG = (
+    '<?xml version="1.0" encoding="{enc}"?>'
+    '<!DOCTYPE svg [<!ENTITY c "black">]>'
+    '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10">'
+    '<rect width="10" height="10" fill="&c;"/></svg>'
+)
+
+
+@pytest.mark.parametrize("data", [
+    ENTITY_SVG.format(enc="UTF-16").encode("utf-16"),
+    ENTITY_SVG.format(enc="UTF-16").encode("utf-16-le"),
+    ENTITY_SVG.format(enc="IBM037").encode("cp037"),
+    ENTITY_SVG.format(enc="UTF-7").encode("utf-7"),
+], ids=["utf-16", "utf-16le-no-bom", "cp037", "utf-7"])
+def test_rejects_entity_svg_in_other_encodings(data):
+    with pytest.raises(SvgError, match="UTF-8"):
+        render_svg_to_png(data)
+
+
+def test_rejects_declared_non_utf8_encoding():
+    with pytest.raises(SvgError, match="UTF-8"):
+        render_svg_to_png(b'<?xml version="1.0" encoding="ISO-8859-1"?>' + VALID)
+
+
+@pytest.mark.parametrize("svg", [
+    b'<?xml version="1.0" encoding="UTF-8"?>' + VALID,
+    b"\xef\xbb\xbf" + VALID,
+    VALID.replace(b"<svg", "<!-- Ä -->".encode("utf-8") + b"<svg", 1),
+], ids=["declared-utf-8", "utf-8-bom", "utf-8-non-ascii"])
+def test_utf8_svg_reaches_renderer(svg, monkeypatch):
+    monkeypatch.setattr(
+        svg_mod.subprocess, "run",
+        lambda cmd, **kw: subprocess.CompletedProcess(cmd, 0, stdout=b"png", stderr=b""),
+    )
+    assert render_svg_to_png(svg) == b"png"
+
+
 def test_rejects_remote_reference():
     with pytest.raises(SvgError):
         render_svg_to_png(b'<svg><image href="http://evil.example/x.png"/></svg>')
