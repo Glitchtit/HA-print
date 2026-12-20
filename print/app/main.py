@@ -257,7 +257,8 @@ async def print_image(body: PrintImageRequest):
 
     width = body.width_px or OPTIONS.full_width_px
     try:
-        img = prepare_image(
+        img = await run_in_threadpool(
+            prepare_image,
             raw,
             target_width=width,
             mode="dither" if body.dither else "threshold",
@@ -295,13 +296,14 @@ async def print_svg(body: PrintSvgRequest):
 
     width = body.width_px or OPTIONS.full_width_px
     try:
-        png = svg_mod.render_svg_to_png(svg_bytes, width_px=width)
+        png = await run_in_threadpool(svg_mod.render_svg_to_png, svg_bytes, width_px=width)
     except svg_mod.SvgError as exc:
         raise HTTPException(400, str(exc))
 
     dither = OPTIONS.svg_default_dither if body.dither is None else body.dither
     try:
-        img = prepare_image(
+        img = await run_in_threadpool(
+            prepare_image,
             png,
             target_width=width,
             mode="dither" if dither else "threshold",
