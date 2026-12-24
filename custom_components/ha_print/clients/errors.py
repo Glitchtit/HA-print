@@ -17,6 +17,7 @@ def raise_for_error(r: httpx.Response) -> None:
         if isinstance(detail, str) and detail.strip():
             raise RuntimeError(detail)
     text = r.text.strip()
-    if text:
+    is_html = "text/html" in r.headers.get("content-type", "") or text.startswith("<")
+    if text and not is_html:
         raise RuntimeError(text)
     raise RuntimeError(f"HTTP {r.status_code} {r.reason_phrase}")
