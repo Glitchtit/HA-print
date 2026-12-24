@@ -1,3 +1,9 @@
+## 0.1.33
+
+- Integration 0.1.16: while Storage or Print restarts, Home Assistant shows "HTTP 502 Bad Gateway" instead of a raw nginx HTML page
+- Integration 0.1.16: an automation printing an empty shopping list (or one where every item is done and done items are skipped) gets an error instead of a blank slip
+- README: to-taste ingredients print as "Suola (to taste)"
+
 ## 0.1.32
 
 - Integration 0.1.15: a Storage or Recipes refusal (such as a missing list or recipe) shows the add-on's own reason instead of a bare HTTP status line
