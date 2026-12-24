@@ -7,6 +7,8 @@ from typing import Any
 import httpx
 from homeassistant.util.ssl import get_default_context
 
+from .errors import raise_for_error
+
 logger = logging.getLogger(__name__)
 
 
@@ -26,7 +28,7 @@ class RecipesClient:
             data = None
         if isinstance(data, dict) and data.get("success") is False:
             raise RuntimeError(data.get("error") or f"Recipe {recipe_id} could not be fetched")
-        r.raise_for_status()
+        raise_for_error(r)
         if isinstance(data, dict) and isinstance(data.get("recipe"), dict):
             return data["recipe"]
         return data

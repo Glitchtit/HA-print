@@ -1,3 +1,11 @@
+## 0.1.32
+
+- Integration 0.1.15: a Storage or Recipes refusal (such as a missing list or recipe) shows the add-on's own reason instead of a bare HTTP status line
+- Label designer: saving under a name a template already has asks whether to replace it instead of adding a second template with the same name
+- Label designer: a photo wider than the 576 px receipt is shrunk to 576 px before it is stored, so a phone photo no longer stores megabytes per block
+- SVG prints: a plain-ASCII file that declares US-ASCII, ISO-8859-x or windows-125x prints instead of being refused; any non-ASCII byte under a non-UTF-8 declaration is still refused
+- Label designer build tools (vite, postcss, nanoid) updated to versions with published security fixes; nothing that ships in the add-on changed
+
 ## 0.1.31
 
 - Label designer fits a phone screen instead of scrolling sideways

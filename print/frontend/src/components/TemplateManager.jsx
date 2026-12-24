@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { deleteTemplate, getTemplate, listTemplates, saveTemplate } from '../api'
+import { nameClash } from '../lib/templateName'
 
 export default function TemplateManager({ elements, onLoad }) {
   const [items, setItems] = useState([])
@@ -27,13 +28,15 @@ export default function TemplateManager({ elements, onLoad }) {
     const trimmed = name.trim()
     if (!trimmed) return
     if (savingRef.current) return
+    const clash = nameClash(items, trimmed, loaded)
+    if (clash && !window.confirm(`Replace "${trimmed}"?`)) return
     savingRef.current = true
     setSaving(true)
     setErr(null)
     try {
-      const overwrite = loaded && trimmed === loaded.name
-      const saved = overwrite
-        ? await saveTemplate({ id: loaded.id, name: trimmed, elements })
+      const id = clash ? clash.id : loaded && trimmed === loaded.name ? loaded.id : null
+      const saved = id
+        ? await saveTemplate({ id, name: trimmed, elements })
         : await saveTemplate({ name: trimmed, elements })
       setLoaded({ id: saved.id, name: saved.name })
       refresh()

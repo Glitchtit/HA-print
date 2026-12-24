@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import { DRILL_WIDTH, drillGuideHeight } from '../lib/render'
+import { fitWidth } from '../lib/imageFit'
 
 const PRESETS = {
   heading: { type: 'text', w: 528, h: 64, text: 'Heading', fontSize: 44, bold: true, align: 'center' },
@@ -35,7 +36,18 @@ export default function BlockPalette({ onAdd }) {
       img.onload = () => {
         const w = Math.min(528, img.width)
         const h = Math.max(1, Math.round(img.height * (w / img.width)))
-        onAdd({ type: 'image', w, h, src: reader.result })
+        let src = reader.result
+        if (img.width > 576) {
+          const fit = fitWidth(img.width, img.height)
+          const canvas = document.createElement('canvas')
+          canvas.width = fit.width
+          canvas.height = fit.height
+          canvas.getContext('2d').drawImage(img, 0, 0, fit.width, fit.height)
+          src = f.type === 'image/jpeg'
+            ? canvas.toDataURL('image/jpeg', 0.85)
+            : canvas.toDataURL('image/png')
+        }
+        onAdd({ type: 'image', w, h, src })
       }
       img.src = reader.result
     }
