@@ -48,8 +48,14 @@ _PLAIN_DOCTYPE = re.compile(
 
 # The blocklist matches ASCII bytes, but libxml2 decodes UTF-16, UTF-32,
 # EBCDIC and whatever an XML declaration names, so ``<!ENTITY`` re-encoded
-# would slip past it. Only UTF-8 (ASCII included) is accepted.
+# would slip past it. Only UTF-8 (ASCII included) is accepted, plus, for
+# files that are pure ASCII, the single-byte encodings that keep ASCII as is
+# (old editors wrote ISO-8859-1 or windows-1252 into plain files): those bytes
+# decode to the same text the blocklist checks. UTF-7 is not one of them.
 _XML_ENCODING = re.compile(rb"""<\?xml[^>]*\bencoding\s*=\s*["']([^"']*)["']""", re.IGNORECASE)
+_ASCII_SAFE_ENCODING = re.compile(
+    rb"(?:us-)?ascii|iso-8859-(?:[1-9]|1[0-6])|windows-125[0-8]", re.IGNORECASE
+)
 
 
 def _check_utf8(svg_bytes: bytes) -> None:
@@ -60,8 +66,11 @@ def _check_utf8(svg_bytes: bytes) -> None:
     if b"\x00" in svg_bytes:
         raise SvgError("SVG must be saved as UTF-8")
     match = _XML_ENCODING.search(svg_bytes)
-    if match and match.group(1).lower() not in (b"utf-8", b"utf8"):
-        raise SvgError("SVG must be saved as UTF-8")
+    if not match or match.group(1).lower() in (b"utf-8", b"utf8"):
+        return
+    if svg_bytes.isascii() and _ASCII_SAFE_ENCODING.fullmatch(match.group(1)):
+        return
+    raise SvgError("SVG must be saved as UTF-8")
 
 
 def rsvg_available() -> bool:

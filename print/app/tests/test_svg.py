@@ -98,9 +98,36 @@ def test_rejects_entity_svg_in_other_encodings(data):
         render_svg_to_png(data)
 
 
-def test_rejects_declared_non_utf8_encoding():
+@pytest.mark.parametrize("svg", [
+    b'<?xml version="1.0" encoding="ISO-8859-1"?>' + VALID.replace(
+        b"<svg", "<!-- \u00c4 -->".encode("latin-1") + b"<svg", 1),
+    b'<?xml version="1.0" encoding="ISO-8859-1"?>' + VALID.replace(
+        b"<svg", "<!-- \u00c4 -->".encode("utf-8") + b"<svg", 1),
+    b'<?xml version="1.0" encoding="windows-1252"?>' + VALID.replace(
+        b"<svg", b"<!-- \x80 -->" + b"<svg", 1),
+    b'<?xml version="1.0" encoding="UTF-16"?>' + VALID,
+    b'<?xml version="1.0" encoding="UTF-7"?>' + VALID,
+    b'<?xml version="1.0" encoding="IBM037"?>' + VALID,
+    b'<?xml version="1.0" encoding="ISO-8859-1-evil"?>' + VALID,
+], ids=["latin-1-non-ascii", "latin-1-declared-utf-8-bytes", "windows-1252-non-ascii", "utf-16", "utf-7", "ebcdic", "suffix"])
+def test_rejects_declared_non_utf8_encoding(svg):
     with pytest.raises(SvgError, match="UTF-8"):
-        render_svg_to_png(b'<?xml version="1.0" encoding="ISO-8859-1"?>' + VALID)
+        render_svg_to_png(svg)
+
+
+@pytest.mark.parametrize("enc", ["ISO-8859-1", "iso-8859-15", "US-ASCII", "windows-1252"])
+def test_plain_ascii_svg_declaring_ascii_compatible_encoding_renders(enc, monkeypatch):
+    monkeypatch.setattr(
+        svg_mod.subprocess, "run",
+        lambda cmd, **kw: subprocess.CompletedProcess(cmd, 0, stdout=b"png", stderr=b""),
+    )
+    svg = f'<?xml version="1.0" encoding="{enc}"?>'.encode() + VALID
+    assert render_svg_to_png(svg) == b"png"
+
+
+def test_ascii_entity_svg_declaring_latin_1_is_still_blocked():
+    with pytest.raises(SvgError):
+        render_svg_to_png(ENTITY_SVG.format(enc="ISO-8859-1").encode("ascii"))
 
 
 @pytest.mark.parametrize("svg", [
