@@ -20,7 +20,7 @@
 ## ✨ Features
 
 - **Shopping list receipts** — prints the list grouped by Finnish grocery aisle, with quantities the way Storage shows them ("3,5 dl Kerma"). Done items can be struck through, skipped or printed as normal.
-- **Recipe receipts** — the recipe name, servings, a dithered hero image, ingredients and numbered steps, ending with a QR code to the recipe's source page. To-taste ingredients print as "Suola (maun mukaan)".
+- **Recipe receipts** — the recipe name, servings, a dithered hero image, ingredients and numbered steps, ending with a QR code to the recipe's source page. To-taste ingredients print as "Suola (to taste)".
 - **🖨 buttons in Stock and Recipes** — the shopping-list overlay in HA-stock and the recipe view in HA-recipes find the Print add-on on their own and send jobs to it on port `8100`.
 - **Print designer** — a drag-and-drop canvas at 80 mm paper width (576 px) with headings, text, images, dividers, blank feed, QR codes, barcodes and a drill guide. Blocks snap to the center and to each other (hold Ctrl or ⌘ to place freely), the canvas grows to fit, and what you see is what prints.
 - **Saved templates** — store designs by name in the add-on and load or reprint them later.

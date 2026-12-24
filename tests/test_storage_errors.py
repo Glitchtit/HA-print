@@ -69,6 +69,27 @@ def test_a_storage_refusal_shows_storage_reason(monkeypatch):
     assert "mozilla" not in str(excinfo.value)
 
 
+def test_an_nginx_502_page_shows_the_status_not_html(monkeypatch):
+    def handler(request):
+        return httpx.Response(
+            502,
+            headers={"content-type": "text/html"},
+            text="<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n"
+            "<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n"
+            "<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+        )
+
+    _mock_answer(monkeypatch, handler)
+    client = storage_mod.StorageClient("http://local-storage:8099")
+
+    with pytest.raises(RuntimeError) as excinfo:
+        asyncio.run(client.fetch_shopping_list())
+
+    message = str(excinfo.value)
+    assert "502" in message
+    assert "<html" not in message.lower()
+
+
 def test_a_missing_recipe_image_is_still_none(monkeypatch):
     def handler(request):
         return httpx.Response(404, json={"detail": "No such file"})
