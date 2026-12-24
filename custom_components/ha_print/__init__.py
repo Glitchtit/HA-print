@@ -103,6 +103,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         groups_by_id = {int(g["id"]): g for g in groups if "id" in g}
         aisles = group_items_by_aisle(items, products_by_id, groups_by_id)
 
+        # Refuse rather than print a slip that only says "(empty list)".
+        listed = [it for aisle in aisles for it in aisle["items"]]
+        if not listed:
+            raise HomeAssistantError("Shopping list is empty; nothing printed")
+        if done_filter == "skip" and all(it["done"] for it in listed):
+            raise HomeAssistantError(
+                "Every item on the shopping list is done; nothing printed"
+            )
+
         try:
             await printer.print_shopping_list(
                 {"aisles": aisles, "done_filter": done_filter}
