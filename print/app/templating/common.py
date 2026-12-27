@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import re
 import textwrap
+import unicodedata
 from datetime import datetime
 
 
@@ -63,10 +64,33 @@ _ASCII_TYPOGRAPHY = str.maketrans({
 })
 
 
+def _fold_cp858(s: str) -> str:
+    """Replace characters CP858 cannot encode with their base letter (Š -> S,
+    ř -> r). Characters with no base form, and letters CP858 has, stay as they
+    are."""
+    out = []
+    for ch in s:
+        try:
+            ch.encode("cp858")
+            out.append(ch)
+            continue
+        except UnicodeEncodeError:
+            pass
+        base = "".join(
+            c for c in unicodedata.normalize("NFKD", ch) if not unicodedata.combining(c)
+        )
+        try:
+            base.encode("cp858")
+            out.append(base)
+        except UnicodeEncodeError:
+            out.append(ch)
+    return "".join(out)
+
+
 def safe_text(s: object) -> str:
     """Return a string suitable for ESC/POS — strip HTML tags defensively and
     swap dashes, curly quotes and the like for characters CP858 has."""
     if s is None:
         return ""
     out = re.sub(r"</?[A-Za-z][^<>]*>", "", str(s))
-    return out.replace("\xa0", " ").translate(_ASCII_TYPOGRAPHY).strip()
+    return _fold_cp858(out.replace("\xa0", " ").translate(_ASCII_TYPOGRAPHY)).strip()

@@ -1,3 +1,9 @@
+## 0.1.34
+
+- Printing: letters the printer lacks, such as Š or ř, print as S or r instead of ?
+- Label designer: a long link or Wi-Fi key in a text box breaks onto the next line instead of running off the label
+- Pull requests now run the add-on, integration and designer tests, not only the image build
+
 ## 0.1.33
 
 - Integration 0.1.16: while Storage or Print restarts, Home Assistant shows "HTTP 502 Bad Gateway" instead of a raw nginx HTML page

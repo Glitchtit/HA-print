@@ -79,7 +79,9 @@ def slow_printer(monkeypatch):
     yield counter
 
 
-def test_print_does_not_block_other_requests(configured_options, slow_printer):
+def test_print_does_not_block_other_requests(configured_options, slow_printer, monkeypatch, tmp_path):
+    # The other request lists templates; keep it off the real /data, which CI lacks.
+    monkeypatch.setattr(main_mod.templates_store, "TEMPLATES_DIR", str(tmp_path))
     with TestClient(main_mod.app) as client:
         status: dict[str, int] = {}
 

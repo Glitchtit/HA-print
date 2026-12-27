@@ -18,18 +18,36 @@ export const DRILL_WIDTH = 2 * DRILL_ARM + 8
 // Box height so the two crosshair centers are exactly `mm` apart.
 export const drillGuideHeight = (mm) => Math.round(Math.max(0, mm || 0) * PX_PER_MM) + 2 * DRILL_ARM
 
-function wrapLine(ctx, text, maxWidth) {
+export function wrapLine(ctx, text, maxWidth) {
   const words = String(text ?? '').split(/\s+/).filter(Boolean)
   if (!words.length) return ['']
   const lines = []
   let line = ''
   for (const w of words) {
-    const test = line ? `${line} ${w}` : w
-    if (line && ctx.measureText(test).width > maxWidth) {
-      lines.push(line)
-      line = w
+    if (ctx.measureText(w).width > maxWidth) {
+      // The word alone is wider than a line: break it character by character.
+      if (line) {
+        lines.push(line)
+        line = ''
+      }
+      let chunk = ''
+      for (const ch of w) {
+        if (chunk && ctx.measureText(chunk + ch).width > maxWidth) {
+          lines.push(chunk)
+          chunk = ch
+        } else {
+          chunk += ch // a chunk takes at least one character, even if it overflows
+        }
+      }
+      line = chunk // so a following short word can still join it if it fits
     } else {
-      line = test
+      const test = line ? `${line} ${w}` : w
+      if (line && ctx.measureText(test).width > maxWidth) {
+        lines.push(line)
+        line = w
+      } else {
+        line = test
+      }
     }
   }
   if (line) lines.push(line)

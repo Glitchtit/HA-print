@@ -9,6 +9,31 @@ permissions:
   contents: read
 
 jobs:
+  tests:
+    runs-on: ubuntu-latest
+    # A hung test fails the job instead of holding a runner for hours.
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      # rsvg-convert, so the SVG rendering tests run instead of being skipped.
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends librsvg2-bin
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      # homeassistant is for the integration tests in tests/; it also brings the httpx
+      # the add-on tests use (pinning httpx separately conflicts with it).
+      - run: pip install -r print/requirements.txt pytest==9.2.0 homeassistant==2026.2.3
+      - run: python -m pytest -q print/app/tests
+      - run: python -m pytest -q tests
+      # The designer's lib tests import jsbarcode and qrcode, hence npm ci.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci
+        working-directory: print/frontend
+      - run: node --test src/lib/*.test.js
+        working-directory: print/frontend
+
   image:
     runs-on: ubuntu-latest
     steps:
