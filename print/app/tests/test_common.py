@@ -1,10 +1,45 @@
 """Unit tests for shared templating helpers."""
 from __future__ import annotations
 
+import pytest
 from escpos.printer import Dummy
 
 from app.templating import shopping_list as list_tpl
 from app.templating.common import safe_text
+
+
+@pytest.mark.parametrize(
+    ("ch", "expected"),
+    [
+        ("œ", "oe"),
+        ("Œ", "OE"),
+        ("ł", "l"),
+        ("Ł", "L"),
+        ("đ", "d"),
+        ("Đ", "D"),
+        ("ı", "i"),
+        ("ẞ", "SS"),
+        ("⅓", "1/3"),
+        ("⅔", "2/3"),
+        ("⅛", "1/8"),
+        ("⅜", "3/8"),
+        ("⅝", "5/8"),
+        ("⅞", "7/8"),
+    ],
+)
+def test_safe_text_folds_letters_and_fractions_cp858_lacks(ch, expected):
+    out = safe_text(ch)
+    assert out == expected
+    out.encode("cp858")  # strict: raises if anything unprintable is left
+
+
+def test_safe_text_folds_words_with_letters_cp858_lacks():
+    assert safe_text("Bœuf bourguignon") == "Boeuf bourguignon"
+    assert safe_text("Œuvre, Đorđe") == "OEuvre, Dorde"
+
+
+def test_safe_text_keeps_letters_and_fractions_cp858_has():
+    assert safe_text("äöåÄÖÅß½¼¾æø") == "äöåÄÖÅß½¼¾æø"
 
 
 def test_safe_text_swaps_typography_cp858_lacks():
@@ -23,10 +58,11 @@ def test_safe_text_still_strips_tags_and_nbsp():
 
 
 def test_safe_text_folds_letters_cp858_lacks():
-    # ł has no base form; á exists in CP858 so it stays.
+    # Ł has no base form and is folded via _ASCII_TYPOGRAPHY; á exists in
+    # CP858 so it stays.
     assert (
         safe_text("Šampanja, Łosoś, çay, Dvořák")
-        == "Sampanja, Łosos, çay, Dvorák"
+        == "Sampanja, Losos, çay, Dvorák"
     )
 
 
