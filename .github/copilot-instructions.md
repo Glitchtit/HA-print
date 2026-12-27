@@ -22,6 +22,10 @@ client) — run `python -m pytest tests -q` from the root in a venv with
 `pytest` and `homeassistant`. Without `homeassistant`, `test_recipes_client.py`
 is skipped.
 
+CI (`.github/workflows/build.yml`, job `tests`) runs both pytest suites with
+`homeassistant` installed and rsvg-convert present, plus the designer's
+`node --test src/lib/*.test.js` in `print/frontend`.
+
 ## Architecture
 
 - **Add-on** (`print/`): Docker container with FastAPI (port 8100) + nginx (port 8099, ingress).
