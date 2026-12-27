@@ -1,3 +1,7 @@
+## 0.1.35
+
+- Printing: œ, ł, đ, ı, ẞ and the fractions ⅓ ⅔ ⅛ ⅜ ⅝ ⅞ print as oe, l, d, i, SS and 1/3 etc. instead of ?
+
 ## 0.1.34
 
 - Printing: letters the printer lacks, such as Š or ř, print as S or r instead of ?

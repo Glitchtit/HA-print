@@ -53,7 +53,8 @@ def now_stamp() -> str:
     return datetime.now().strftime("%Y-%m-%d %H:%M")
 
 
-# Typographic characters CP858 lacks; python-escpos would print each as "?".
+# Typographic characters and letters/fractions CP858 lacks and NFKD cannot
+# fold; python-escpos would print each as "?".
 _ASCII_TYPOGRAPHY = str.maketrans({
     "\u2010": "-", "\u2011": "-", "\u2012": "-", "\u2013": "-", "\u2014": "-", "\u2212": "-",
     "\u2018": "'", "\u2019": "'", "\u201a": "'", "\u2032": "'",
@@ -61,6 +62,15 @@ _ASCII_TYPOGRAPHY = str.maketrans({
     "\u2026": "...",
     "\u2022": "*",
     "\u2009": " ", "\u202f": " ",
+    # Letters CP858 lacks and NFKD cannot fold.
+    "\u0153": "oe", "\u0152": "OE",
+    "\u0142": "l", "\u0141": "L",
+    "\u0111": "d", "\u0110": "D",
+    "\u0131": "i",
+    "\u1e9e": "SS",
+    # Fractions CP858 lacks.
+    "\u2153": "1/3", "\u2154": "2/3",
+    "\u215b": "1/8", "\u215c": "3/8", "\u215d": "5/8", "\u215e": "7/8",
 })
 
 
