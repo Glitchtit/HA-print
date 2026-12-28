@@ -1,3 +1,7 @@
+## 0.1.36
+
+- Recipes: the QR code opens the recipe's own link again when it has letters like œ or Š; only the printed link under it uses oe or S
+
 ## 0.1.35
 
 - Printing: œ, ł, đ, ı, ẞ and the fractions ⅓ ⅔ ⅛ ⅜ ⅝ ⅞ print as oe, l, d, i, SS and 1/3 etc. instead of ?

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import io
+from unittest import mock
 
 from escpos.printer import Dummy
 from PIL import Image
@@ -205,6 +206,21 @@ def test_prints_qr_code_for_source_url():
     assert out.count(RASTER_HEADER) >= 1
     # The URL text is still printed as a fallback under the QR.
     assert b"https://example.com/reseptit/mustikkapiirakka" in out
+
+
+def test_qr_code_keeps_source_url_unchanged():
+    # The printer lacks some letters; safe_text() folds them for the printed
+    # fallback text, but the QR code must encode the recipe's own URL.
+    with mock.patch.object(Dummy, "qr", autospec=True) as qr:
+        _render(
+            recipe={
+                "name": "QR",
+                "source_url": "https://example.com/recettes/bœuf-Škoda",
+                "ingredients": [],
+                "instructions": [],
+            },
+        )
+    assert qr.call_args.args[1] == "https://example.com/recettes/bœuf-Škoda"
 
 
 def test_no_qr_code_without_source_url():

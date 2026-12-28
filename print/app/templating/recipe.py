@@ -128,19 +128,23 @@ def render(
             printer.text("\n")
 
     # ── Source: QR code (scannable) + URL text (fallback) ──────────────────
-    src = safe_text(recipe.get("source_url") or "")
-    if src:
+    # The QR code must encode the recipe's own URL, not the folded version
+    # safe_text() produces for the printer — the printer lacks some letters,
+    # but a scanner reads them fine.
+    raw_src = str(recipe.get("source_url") or "").strip()
+    if raw_src:
         printer.set(align="center")
-        if _is_web_url(src):
+        if _is_web_url(raw_src):
             try:
                 # Software-rendered QR (python-escpos → qrcode → raster). The
                 # `center` flag needs a profile media width we don't have, so
                 # centre via ESC a like the hero image above.
-                printer.qr(src, size=qr_size, center=False, image_arguments={"impl": image_impl})
+                printer.qr(raw_src, size=qr_size, center=False, image_arguments={"impl": image_impl})
             except Exception as exc:  # noqa: BLE001
                 logger.warning("Failed to render source QR code: %s", exc)
         note_style.apply(printer)
         note_width = note_style.width_chars(column_width)
+        src = safe_text(raw_src)  # printable form of the URL, for the fallback
         for line in textwrap.wrap(src, width=note_width) or [""]:
             printer.text(line + "\n")
         TextStyle().apply(printer)
