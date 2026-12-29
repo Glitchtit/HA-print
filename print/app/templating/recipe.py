@@ -238,14 +238,23 @@ def _note_to_print(note: str, name: str, parent: str) -> str:
     """HA-recipes joins a note as "<prep> — <generic name>"; keep only the parts
     that add something, i.e. those that are not a duplicate of the product.
     safe_text() has already turned the em dash into " - " (CP858 has no em
-    dash), so that is the separator here, both for splitting and rejoining."""
+    dash), so that is the separator here, both for splitting and rejoining.
+    Only the last part (or the whole note when it has just one part) may be
+    dropped for merely containing the product name; the earlier parts are prep
+    instructions and are dropped only when they are exactly the product name."""
     parts = [p.strip() for p in note.split(" - ")]
+    last = len(parts) - 1
     return " - ".join(
-        p for p in parts if p and not _note_is_duplicate(p, name, parent)
+        p
+        for i, p in enumerate(parts)
+        if p
+        and not _note_is_duplicate(p, name, parent, loose=(i == last))
     )
 
 
-def _note_is_duplicate(note: str, name: str, parent: str) -> bool:
+def _note_is_duplicate(
+    note: str, name: str, parent: str, loose: bool = True
+) -> bool:
     n = note.strip().lower()
     if not n:
         return True
@@ -253,4 +262,6 @@ def _note_is_duplicate(note: str, name: str, parent: str) -> bool:
     parent_l = (parent or "").strip().lower()
     if not name_l and not parent_l:
         return False
+    if not loose:
+        return n == name_l or n == parent_l
     return n == name_l or n == parent_l or n in name_l or name_l in n

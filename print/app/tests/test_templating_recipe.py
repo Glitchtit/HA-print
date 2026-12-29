@@ -159,6 +159,21 @@ def test_keeps_prep_part_of_note_that_names_product():
     assert text.lower().count("muna") == 1, text
 
 
+def test_keeps_prep_part_that_only_contains_product_name():
+    out = _render(
+        recipe={
+            "name": "X",
+            "ingredients": [
+                {"product_name": "Voi", "note": "vuoan voiteluun — voi"},
+            ],
+            "instructions": [],
+        },
+    )
+    text = out.decode("cp858", errors="replace")
+    assert "vuoan voiteluun" in text
+    assert " - voi" not in text.lower(), text
+
+
 def test_skips_note_whose_parts_all_duplicate_product():
     out = _render(
         recipe={
