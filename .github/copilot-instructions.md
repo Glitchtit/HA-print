@@ -39,7 +39,8 @@ CI (`.github/workflows/build.yml`, job `tests`) runs both pytest suites with
 
 - Version bumps + CHANGELOG on every change (`## X.Y.Z` headers only)
 - `config.json`: `hassio_api: true`, `ingress: true`, sibling-accessible port `8100/tcp`
-- nginx is minimal: serves a tiny status page on `/` and proxies `/api/` to FastAPI on 127.0.0.1:8100
+- nginx serves the label designer (React SPA built from `print/frontend`, in `/var/www/html`) on `/`
+  and proxies `/api/` to FastAPI on 127.0.0.1:8100
 - s6-overlay `longrun` services (`print-api`, `print`) with `with-contenv bashio` shebang
 - All Finnish text and product names are codepage-CP858 (forced at connection time)
 - Printer driver lives in `app/escpos_driver.py` as a `thermal_printer()` context
@@ -49,7 +50,7 @@ CI (`.github/workflows/build.yml`, job `tests`) runs both pytest suites with
 ## Aisle ordering
 
 `custom_components/ha_print/aisles.py` mirrors `FI_AISLE_ORDER` from
-`HA-stock/stock/frontend/src/App.jsx`, entry for entry and in order. **KEEP IN SYNC**
+`HA-stock/stock/frontend/src/aisles.js`, entry for entry and in order. **KEEP IN SYNC**
 if the JS list changes; `tests/test_aisles.py` checks the entry count. The add-on itself never groups items — only the integration's
 `ha_print.shopping_list` service handler does (frontends pre-group before POSTing).
 
@@ -66,5 +67,7 @@ generic `{name, amount, unit, note}` shape — easier for HA-stock to send.
 - Xprinter clones ship a reduced codepage table. **Force CP858** (or CP1252) at
   connection time; do not rely on `charcode('AUTO')`.
 - Do NOT use box-drawing chars (U+2500–U+257F) in templates — ASCII `-` instead.
-- Partial cut + 6-line feed clears the tear bar reliably; full cut is unreliable
-  on the XP-80T even when `GS V 0` is sent.
+- Cut with `printer.cut(mode="PART", feed=False)` (`GS V B 0`): the printer feeds
+  to its cutter itself. Do not add the 6-line feed back (`feed=True`); it left
+  ~35 mm of blank paper. Extra margin is the `cut_feed_lines` option (default 0).
+  Full cut is unreliable on the XP-80T even when `GS V 0` is sent.
