@@ -1,3 +1,7 @@
+## 0.1.37
+
+- Recipes: a recipe slip keeps prep notes such as "vuoan voiteluun" for butter instead of dropping them because they mention the product
+
 ## 0.1.36
 
 - Recipes: the QR code opens the recipe's own link again when it has letters like œ or Š; only the printed link under it uses oe or S
