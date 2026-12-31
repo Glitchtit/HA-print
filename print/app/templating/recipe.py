@@ -9,6 +9,7 @@ is bold double-height.
 from __future__ import annotations
 
 import logging
+import re
 import textwrap
 from typing import Any
 
@@ -241,7 +242,10 @@ def _note_to_print(note: str, name: str, parent: str) -> str:
     dash), so that is the separator here, both for splitting and rejoining.
     Only the last part (or the whole note when it has just one part) may be
     dropped for merely containing the product name; the earlier parts are prep
-    instructions and are dropped only when they are exactly the product name."""
+    instructions and are dropped only when they are exactly the product name.
+    A last part is also dropped when it is just the product name as a whole
+    word plus amount leftovers ("kerma 2 dl"), but not when the rest of the
+    part adds wording of its own ("vuoan voiteluun" for "Voi")."""
     parts = [p.strip() for p in note.split(" - ")]
     last = len(parts) - 1
     return " - ".join(
@@ -264,4 +268,25 @@ def _note_is_duplicate(
         return False
     if not loose:
         return n == name_l or n == parent_l
-    return n == name_l or n == parent_l or n in name_l or name_l in n
+    if n == name_l or n == parent_l or n in name_l:
+        return True
+    if name_l and _only_name_and_amount(n, name_l):
+        return True
+    return bool(parent_l) and _only_name_and_amount(n, parent_l)
+
+
+def _only_name_and_amount(n: str, word: str) -> bool:
+    """True when `n` is `word` as a whole word plus nothing that adds wording.
+
+    Every whitespace-separated token left after removing the word must either
+    contain a digit or be at most 3 characters long, so amount and unit
+    leftovers such as "2 dl", "1 rkl" or "200 g" are tolerated while real prep
+    wording ("kuorittu ja raastettu porkkana") is kept.
+    """
+    pattern = r"\b" + re.escape(word) + r"\b"
+    if not re.search(pattern, n):
+        return False
+    rest = re.sub(pattern, " ", n)
+    return all(
+        any(c.isdigit() for c in tok) or len(tok) <= 3 for tok in rest.split()
+    )
