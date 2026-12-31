@@ -1,3 +1,7 @@
+## 0.1.38
+
+- Recipes: a one-part prep note such as "vuoan voiteluun" for butter or "kuorittu ja raastettu porkkana" for carrot is printed again; only a note that is just the product plus an amount, like "kerma 2 dl", is dropped
+
 ## 0.1.37
 
 - Recipes: a recipe slip keeps prep notes such as "vuoan voiteluun" for butter instead of dropping them because they mention the product
