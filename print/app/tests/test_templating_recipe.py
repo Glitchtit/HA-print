@@ -174,6 +174,22 @@ def test_keeps_prep_part_that_only_contains_product_name():
     assert " - voi" not in text.lower(), text
 
 
+def test_keeps_one_part_note_that_contains_product_name():
+    out = _render(
+        recipe={
+            "name": "X",
+            "ingredients": [
+                {"product_name": "Voi", "note": "vuoan voiteluun"},
+                {"product_name": "Porkkana", "note": "kuorittu ja raastettu porkkana"},
+            ],
+            "instructions": [],
+        },
+    )
+    text = out.decode("cp858", errors="replace")
+    assert "vuoan voiteluun" in text, text
+    assert "kuorittu ja raastettu porkkana" in text, text
+
+
 def test_skips_note_whose_parts_all_duplicate_product():
     out = _render(
         recipe={
