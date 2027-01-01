@@ -181,6 +181,8 @@ def test_keeps_one_part_note_that_contains_product_name():
             "ingredients": [
                 {"product_name": "Voi", "note": "vuoan voiteluun"},
                 {"product_name": "Porkkana", "note": "kuorittu ja raastettu porkkana"},
+                {"product_name": "Sipuli", "note": "iso sipuli"},
+                {"product_name": "egg", "note": "raw egg"},
             ],
             "instructions": [],
         },
@@ -188,6 +190,8 @@ def test_keeps_one_part_note_that_contains_product_name():
     text = out.decode("cp858", errors="replace")
     assert "vuoan voiteluun" in text, text
     assert "kuorittu ja raastettu porkkana" in text, text
+    assert "iso sipuli" in text, text
+    assert "raw egg" in text, text
 
 
 def test_skips_note_whose_parts_all_duplicate_product():

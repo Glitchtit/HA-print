@@ -19,6 +19,8 @@ from .style import TextStyle
 
 logger = logging.getLogger(__name__)
 
+_UNIT_WORDS = frozenset("g kg mg l dl cl ml rkl tl kpl prk pkt pss tlk rs plo n noin ca".split())
+
 
 def render(
     printer,
@@ -279,14 +281,15 @@ def _only_name_and_amount(n: str, word: str) -> bool:
     """True when `n` is `word` as a whole word plus nothing that adds wording.
 
     Every whitespace-separated token left after removing the word must either
-    contain a digit or be at most 3 characters long, so amount and unit
-    leftovers such as "2 dl", "1 rkl" or "200 g" are tolerated while real prep
-    wording ("kuorittu ja raastettu porkkana") is kept.
+    contain a digit or be a known unit word from `_UNIT_WORDS`, so amount and
+    unit leftovers such as "2 dl", "1 rkl" or "200 g" are tolerated while real
+    prep wording — short words like "iso" or "hot" included — is kept.
     """
     pattern = r"\b" + re.escape(word) + r"\b"
     if not re.search(pattern, n):
         return False
     rest = re.sub(pattern, " ", n)
     return all(
-        any(c.isdigit() for c in tok) or len(tok) <= 3 for tok in rest.split()
+        any(c.isdigit() for c in tok) or tok.strip(".,()") in _UNIT_WORDS
+        for tok in rest.split()
     )
