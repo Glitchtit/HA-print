@@ -1,3 +1,7 @@
+## 0.1.40
+
+- Shopping list prints (integration 0.1.17): the groups Vihannekset, Voi, Leivonta, Jälkiruoat, Nenäliina, Ravintolisät and Kodin tarvikkeet print in their aisle instead of last, Kasvisjuomat prints with the milk, and clothes and tobacco no longer print under Juomat
+
 ## 0.1.39
 
 - Recipes: a one-part prep note with a short real word, such as "iso sipuli" for onion, is printed again; only amounts and units like "2 dl" or "200 g" next to the product name still make a note count as a duplicate
