@@ -1,3 +1,7 @@
+## 0.1.39
+
+- Recipes: a one-part prep note with a short real word, such as "iso sipuli" for onion, is printed again; only amounts and units like "2 dl" or "200 g" next to the product name still make a note count as a duplicate
+
 ## 0.1.38
 
 - Recipes: a one-part prep note such as "vuoan voiteluun" for butter or "kuorittu ja raastettu porkkana" for carrot is printed again; only a note that is just the product plus an amount, like "kerma 2 dl", is dropped
